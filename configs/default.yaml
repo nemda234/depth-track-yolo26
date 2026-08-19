@@ -1,0 +1,31 @@
+# Cấu hình mặc định — chỉnh trực tiếp file này, KHÔNG cần sửa code.
+# Xem README phần "RTX 2050" để biết nên hạ tham số nào trước nếu chậm/OOM.
+
+paths:
+  pose_weights: "yolov8n-pose.pt"
+  depth_weights: "yolo26n-depth.pt"   # thay toàn bộ block depth_checkpoint_url/depth_torch_ckpt/repo_dir cũ
+
+depth:
+  imgsz: 768          # size train gốc, chính xác nhất. Hạ 512/384 nếu cần nhanh hơn trên 2050
+  half: true
+  colormap: "INFERNO"
+  max_depth_m: 10.0    # chỉnh theo cảnh quay (indoor ~10m)
+pose:
+  imgsz: 320                # hạ xuống 256/224 nếu chậm hoặc OOM trên 2050
+  half: true
+  conf: 0.4
+  tracker: "bytetrack.yaml"    # nhẹ, đủ tốt cho hầu hết trường hợp. "botsort.yaml" chính xác hơn nhưng chậm hơn
+  every_n_frames: 1         # >1 để bỏ bớt tần suất chạy pose (vd 2 = chạy pose mỗi 2 frame)
+
+pipeline:
+  resize_input_to: null     # vd [960, 540] để giảm độ phân giải input trước khi xử lý, null = giữ nguyên
+  queue_maxsize: 8           # giảm xuống 3-4 nếu máy ít RAM
+  save_video: true
+  save_skeleton_data: true
+  # LƯU Ý: bản Kaggle gốc có time.sleep() để ghìm tốc độ khớp thời lượng video gốc.
+  # Bản local này CHỦ ĐỘNG BỎ throttle đó vì mục tiêu là chạy càng nhanh càng tốt, không phải mô phỏng đúng nhịp gốc.
+
+output:
+  dir: "outputs"
+  video_name: "annotated.mp4"
+  data_name: "skeleton_data.jsonl"
